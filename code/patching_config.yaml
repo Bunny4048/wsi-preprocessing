@@ -1,0 +1,26 @@
+# 病理图像预处理参数配置（E 同学统一维护）
+# pipeline.py 的 PipelineConfig 与本文件字段一一对应；
+# 命令行参数会覆盖默认值；本文件作为参数说明与推荐基线。
+
+# —— 切块参数（C 任务）——
+patch_size: 256          # patch 边长（像素，按指定 level 的分辨率）
+level: 1                  # 金字塔层级；level1 ≈ 20x（基于 MPP/2）
+max_patches_per_slide: null  # null=整张切完；演示时设为 100~500
+
+# —— 质量筛选参数（D 任务）——
+method: combined          # gray / otsu / color / combined
+min_tissue_ratio: 0.5     # 组织占比 >= 此值保留
+white_threshold: 230      # 仅 method=gray 用（亮度阈值）
+
+# HSV 颜色阈值（仅 method=color / combined 用，值域 0~1）
+s_min: 0.05               # 饱和度下限，低于此视为去染色/灰尘
+s_max: 0.99
+v_min: 0.10               # 明度下限，低于此视为黑边/划痕
+v_max: 0.88              # 明度上限，高于此视为亮白背景
+
+# —— 可视化 ——
+sample_num: 18            # 抽样拼图张数（kept + discarded 各半）
+
+# —— 执行 ——
+workers: 1                # 并行进程数；大切片 I/O 密集，>1 收益有限
+seed: 42                  # 随机种子（可视化抽样用），固定保证可复现

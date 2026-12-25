@@ -1,0 +1,28 @@
+# ===== 原始切片与批量产物（不随仓库分发）=====
+code/data/wsi/
+code/data/wsi_one/
+code/data/mode_bench/
+code/data/patches/
+code/data/**/*.tif
+code/data/**/*.tiff
+code/data/**/*.svs
+
+# ===== 自测 / 临时输出 =====
+_h5*/
+_demo_clean/
+code/_mftest/
+code/_probe/
+code/_smoke/
+results/_*.md
+results/_*.txt
+**/*.h5
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# ===== 草稿 =====
+preprocessing_reportdraft.md
