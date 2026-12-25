@@ -81,17 +81,21 @@ def main(argv=None):
         lvl = ds.level
         ps = ds.patch_size
 
+    wl_exists = (patch_dir / 'whitelist.csv').exists()
+    bl_exists = (patch_dir / 'blacklist.csv').exists()
     wl_csv = read_csv_names(patch_dir, 'whitelist.csv')
     bl_csv = read_csv_names(patch_dir, 'blacklist.csv')
     # 名单里的文件名可能是别的 level 写法，这里统一按坐标比对；同时对文件名直接比
-    d_wl = len(from_coords_kept ^ wl_csv) if wl_csv else -1
-    d_bl = len(from_coords_bl ^ bl_csv) if bl_csv else -1
+    # 文件存在但 0 行（例如前 200 块全是背景）属于合法情况，差集应为 0 而不是 -1
+    d_wl = len(from_coords_kept ^ wl_csv) if wl_exists else -1
+    d_bl = len(from_coords_bl ^ bl_csv) if bl_exists else -1
     print(f'[名单] h5 白={len(from_coords_kept)} 黑={len(from_coords_bl)}  '
           f'CSV 白={len(wl_csv)} 黑={len(bl_csv)}  差集(白)={d_wl} 差集(黑)={d_bl}')
     if d_wl not in (0, -1) or d_bl not in (0, -1):
         ok = False
-    if d_wl == -1:
-        print('[名单] 未找到 whitelist.csv，跳过这一项（文件名↔坐标自洽性仍按结构校验）')
+    for name, exists in (('whitelist.csv', wl_exists), ('blacklist.csv', bl_exists)):
+        if not exists:
+            print(f'[名单] 未找到 {name}，跳过这一项（文件名↔坐标自洽性仍按结构校验）')
 
     # ---------- 3. 像素抽查 ----------
     if 'images' in h5py.File(h5_path, 'r'):
